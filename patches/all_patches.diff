@@ -35,7 +35,7 @@ index e004ad9..15269e5 100644
 +            activation == MoEActivation.CLAMPED_RELU2_NO_MUL
 +            and not w2_cfg.input_quant_mode.should_quantize
 +            and scatter_idx is None
-+            and getattr(self.quant_config, "w2_hadamard_block_size", None) in (None, 1)
++            and getattr(self.quant_config, "w2_hadamard_block_size", None) in (None, 0, 1)
 +            and self.activation_config is not None
 +            and self.activation_config.activation_clamped_relu2_limit is not None
 +            and buffers["gate_up_output"].dtype == torch.bfloat16
