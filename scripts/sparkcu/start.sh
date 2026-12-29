@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Serve Mistral 5 Nano on spark.cu + EAGLE-3 on one DGX Spark. The GPU must be free (stop vLLM first: ./scripts/stop.sh).
-# Env: MODEL_DIR  HOST=0.0.0.0 PORT=8000 NAME=nemochonk-nano  KV=6291456 (KV pool, tokens: 6 full 1M chats, the most that held in our fill test)  MAXBATCH=8  PROFILE=v10-crown|v10-lossless
+# Env: MODEL_DIR  HOST=0.0.0.0 PORT=8000 NAME=nemochonk-nano  KV=6291456 (KV pool, tokens: 6 full 1M chats, the most that held in our fill test)  MAXBATCH=8  PROFILE=v12-crown|v12-lossless
 #      CHUNK=16384 (prefill chunk)  GUARD_MIN=10 (GiB: the server is killed if free memory drops under this)  EXTRA="more engine flags"
 # There is no login on the port. Keep it on a network you trust.
 set -uo pipefail
@@ -14,7 +14,7 @@ LOG=$R/logs/server_$(date -u +%Y%m%d_%H%M%S).log; ln -sfn "$LOG" "$R/logs/server
 # The binary is started directly. --w1-bitplane-inplace keeps one copy of the expert weights and saves about 21 GiB.
 SPARK_PREFILL_CHUNK=${CHUNK:-16384} setsid nohup choom -n 900 -- "$BIN" --model "$MODEL_DIR" --serve --host "$HOST" --port "$PORT" \
   --served-model-name "${NAME:-nemochonk-nano}" --max-batch "${MAXBATCH:-8}" --max-seq 1048576 --kv-tokens "${KV:-6291456}" \
-  --preset "${PROFILE:-v10-crown}" --mtp 4 --batch-mtp 8 --eagle3-mtp "$R/models/eagle3_v10_crown.safetensors" \
+  --preset "${PROFILE:-v12-crown}" --mtp 4 --batch-mtp 8 --eagle3-mtp "$R/models/eagle3_v10_crown.safetensors" \
   --w1-bitplane-inplace --no-global-sam ${EXTRA:-} > "$LOG" 2>&1 < /dev/null &
 P=$!; echo $P > "$R/server.pid"; sleep 1
 setsid nohup "$HERE/memguard.sh" "$P" "${GUARD_MIN:-10}" > /dev/null 2>&1 < /dev/null &

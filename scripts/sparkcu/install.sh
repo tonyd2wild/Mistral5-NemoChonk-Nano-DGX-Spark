@@ -2,7 +2,7 @@
 # Build spark.cu at the commit we tested and fetch its EAGLE-3 drafter (about 210 MB). Needs CUDA 13 (nvcc), g++, git, and the `hf` CLI.
 #   SPARKCU_HOME=~/sparkcu ./scripts/sparkcu/install.sh
 set -euo pipefail
-R=${SPARKCU_HOME:-$HOME/sparkcu}; C=81b3420689d0e4945040058adf6470c7bc81ddcb
+R=${SPARKCU_HOME:-$HOME/sparkcu}; C=02f1c43a32ca86bedbc4334efa3c0208f4fbe0cd  # v12.0.1
 export PATH=${CUDA_BIN:-/usr/local/cuda-13.0/bin}:$PATH
 mkdir -p "$R/models" "$R/logs"
 [ -d "$R/src/.git" ] || git clone https://github.com/andginja/spark.cu.git "$R/src"
